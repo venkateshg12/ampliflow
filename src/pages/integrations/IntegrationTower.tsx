@@ -92,7 +92,7 @@ function Column() {
 }
 
 /** One card, drawn at SS times its size and scaled back down for a sharp raster. */
-function Card({ node, on }: { node: (typeof NODES)[number]; on: boolean }) {
+function Card({ node, on, back }: { node: (typeof NODES)[number]; on: boolean; back?: boolean }) {
   return (
     <div
       className="absolute left-0 top-0 origin-top-left"
@@ -100,7 +100,11 @@ function Card({ node, on }: { node: (typeof NODES)[number]; on: boolean }) {
     >
       <div
         className={`flex size-full items-center gap-6 rounded-[32px] px-7 transition-[background-color,box-shadow,transform] duration-500 ${
-          on ? 'bg-white shadow-[inset_0_0_0_3px_#2F37D9]' : 'bg-white shadow-[inset_0_0_0_2px_rgb(23_23_23/0.18)]'
+          back
+            ? 'bg-tint shadow-[inset_0_0_0_2px_rgb(255_255_255/0.7)]'
+            : on
+              ? 'bg-white shadow-[inset_0_0_0_3px_#2F37D9]'
+              : 'bg-white shadow-[inset_0_0_0_2px_rgb(23_23_23/0.18)]'
         }`}
       >
         <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-white ring-2 ring-ink/[0.18]">
@@ -198,7 +202,7 @@ export default function IntegrationTower() {
         const facing = Math.cos(((a + spin.current) * Math.PI) / 180)
         el.style.transform = `rotateY(${a}deg) translateY(${yAt(p)}px)`
         const solid = clamp01((facing + 0.3) / 0.8) // full once it turns towards the viewer
-        goal[i] = edge * (0.1 + 0.9 * solid * solid)
+        goal[i] = edge * (0.3 + 0.7 * solid * solid) // cards behind stay faintly readable
         const score = (edge > 0.6 ? facing : facing - 2) - (0.4 * Math.abs(p - N / 2)) / N
         if (score > bestScore) {
           bestScore = score
@@ -393,9 +397,9 @@ export default function IntegrationTower() {
                     <EventPill node={n} />
                   </div>
                 )}
-                {/* Seen from behind: a plain glass back */}
+                {/* Seen from behind: the same card, softer, so the far side still reads */}
                 <div
-                  className="absolute rounded-2xl bg-white/15 ring-1 ring-white/30 [backface-visibility:hidden]"
+                  className="absolute [backface-visibility:hidden]"
                   style={{
                     width: CARD_W,
                     height: CARD_H,
@@ -404,7 +408,9 @@ export default function IntegrationTower() {
                     opacity: 'var(--o, 1)',
                     transform: `translateZ(${R}px) rotateY(180deg)`,
                   }}
-                />
+                >
+                  <Card node={n} on={false} back />
+                </div>
               </div>
             )
           })}
